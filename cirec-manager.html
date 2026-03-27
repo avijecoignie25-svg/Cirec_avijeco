@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIREC Manager — AVIJECO</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #1B5E20; --green-mid: #2E7D32; --green-light: #4CAF50;
+  --orange: #E65100; --orange-light: #FF6D00;
+  --bg: #F1F8E9; --card: #FFFFFF; --text: #1A1A1A; --muted: #6B7280; --border: #C8E6C9;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Source Sans 3', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+.header { background: linear-gradient(135deg, var(--green), var(--green-mid)); padding: 16px 16px 0; box-shadow: 0 4px 24px rgba(0,0,0,0.25); }
+.header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.logo { width: 50px; height: 50px; border-radius: 14px; background: var(--orange); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+.header-title { font-family: 'Playfair Display', serif; color: #fff; font-size: 20px; font-weight: 900; }
+.header-sub { color: #A5D6A7; font-size: 10px; line-height: 1.4; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { padding: 10px 12px; border: none; cursor: pointer; border-radius: 10px 10px 0 0; background: transparent; color: #A5D6A7; font-size: 12px; white-space: nowrap; font-family: 'Source Sans 3', sans-serif; font-weight: 600; }
+.tab.active { background: var(--bg); color: var(--green); }
+
+.content { max-width: 900px; margin: 0 auto; padding: 20px 14px 30px; }
+.page { display: none; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+.card { background: var(--card); border-radius: 16px; border: 1.5px solid var(--border); padding: 18px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 14px; }
+.section-title { font-family: 'Playfair Display', serif; color: var(--green); font-size: 18px; margin-bottom: 14px; font-weight: 700; }
+
+.hero { background: linear-gradient(135deg, var(--green), #1a7a20, var(--green-mid)); border-radius: 20px; padding: 32px 20px; color: white; text-align: center; margin-bottom: 20px; overflow: hidden; }
+.hero h2 { font-family: 'Playfair Display', serif; font-size: 26px; margin-bottom: 10px; font-weight: 900; }
+.hero-icon { font-size: 42px; margin-bottom: 10px; }
+.hero p { opacity: 0.9; font-size: 14px; line-height: 1.7; margin-bottom: 18px; }
+.badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.badge { background: rgba(255,255,255,0.18); padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge-orange { background: var(--orange); }
+
+.atouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.atout { background: var(--card); border-radius: 14px; padding: 14px; border: 1.5px solid var(--border); text-align: center; }
+.atout .icon { font-size: 26px; margin-bottom: 6px; }
+.atout .label { font-size: 12px; font-weight: 700; color: var(--green); }
+.atout .desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.citation { border-left: 4px solid var(--orange); padding-left: 14px; margin-bottom: 12px; }
+.citation p { font-style: italic; font-size: 14px; line-height: 1.7; font-family: 'Playfair Display', serif; }
+.citation .source { font-size: 11px; color: var(--orange); font-weight: 700; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.filiere-mini { background: var(--card); border-radius: 12px; padding: 14px; border: 1.5px solid var(--border); }
+.filiere-mini .emoji { font-size: 24px; margin-bottom: 4px; }
+.filiere-mini .name { font-weight: 700; font-size: 12px; color: var(--green); }
+.filiere-mini .meta { font-size: 10px; color: var(--muted); }
+
+.form-group { display: flex; flex-direction: column; gap: 10px; }
+input, select, textarea { padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border); font-size: 14px; font-family: 'Source Sans 3', sans-serif; outline: none; width: 100%; background: #fff; transition: border-color 0.2s; }
+input:focus, select:focus { border-color: var(--green-light); }
+.btn { padding: 12px 16px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 14px; font-family: 'Source Sans 3', sans-serif; transition: all 0.2s; }
+.btn:active { transform: scale(0.97); }
+.btn-green { background: linear-gradient(135deg, var(--green), var(--green-mid)); color: white; }
+.btn-orange { background: linear-gradient(135deg, var(--orange), var(--orange-light)); color: white; }
+.btn-small { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+.btn-red { background: #FFEBEE; color: #C62828; }
+.btn-blue { background: #E3F2FD; color: #1565C0; }
+.btn-full { width: 100%; }
+.hidden { display: none !important; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+
+.success-box { text-align: center; padding: 24px 16px; }
+.success-box .big-icon { font-size: 48px; margin-bottom: 10px; }
+.success-box h3 { color: var(--green); font-family: 'Playfair Display', serif; margin-bottom: 6px; }
+.success-box p { color: var(--muted); font-size: 13px; }
+
+.apprenant-card { background: var(--card); border-radius: 14px; padding: 16px; border: 1.5px solid var(--border); margin-bottom: 10px; }
+.apprenant-nom { font-weight: 700; font-size: 15px; font-family: 'Playfair Display', serif; }
+.apprenant-filiere { font-size: 12px; color: var(--muted); margin: 3px 0 8px; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.tag { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.progress-bar { background: #E8F5E9; border-radius: 4px; height: 7px; }
+.progress-fill { height: 7px; border-radius: 4px; transition: width 0.6s; }
+.suivi-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 10px 0; }
+.suivi-item { background: var(--bg); border-radius: 8px; padding: 8px; text-align: center; }
+.suivi-item .val { font-weight: 700; font-size: 16px; }
+.suivi-item .lbl { font-size: 10px; color: var(--muted); }
+
+.formation-card { background: var(--card); border-radius: 16px; overflow: hidden; border: 1.5px solid var(--border); margin-bottom: 14px; }
+.formation-header { background: linear-gradient(135deg, var(--green), var(--green-mid)); padding: 14px 18px; display: flex; align-items: center; gap: 12px; }
+.f-emoji { font-size: 28px; }
+.f-title { color: white; font-weight: 700; font-size: 15px; font-family: 'Playfair Display', serif; }
+.f-sub { color: #A5D6A7; font-size: 11px; margin-top: 2px; }
+.formation-body { padding: 14px 18px; }
+.f-stats { display: flex; gap: 16px; margin-bottom: 12px; }
+.f-stat { text-align: center; }
+.f-stat .val { font-size: 18px; font-weight: 700; }
+.f-stat .lbl { font-size: 10px; color: var(--muted); }
+.planning-box { background: var(--bg); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
+.planning-lbl { font-size: 11px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+.jours { display: flex; gap: 5px; flex-wrap: wrap; }
+.jour { padding: 4px 9px; border-radius: 6px; font-size: 11px; border: 1.5px solid var(--border); font-weight: 600; color: var(--muted); }
+.jour.actif { background: var(--green-light); color: white; border-color: var(--green-light); }
+.horaire-box { background: #FFF3E0; border-radius: 8px; padding: 8px 12px; font-size: 12px; color: var(--orange); font-weight: 700; display: inline-block; margin-bottom: 10px; }
+.f-actions { display: flex; gap: 8px; }
+.edit-form { background: var(--bg); border-radius: 12px; padding: 14px; margin-top: 12px; border: 1.5px solid var(--border); }
+.edit-form h4 { color: var(--orange); margin-bottom: 10px; font-size: 13px; }
+.check-row { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+.check-row label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.stat-card { background: var(--card); border-radius: 14px; padding: 16px; border: 1.5px solid var(--border); text-align: center; }
+.stat-card .big { font-size: 30px; font-weight: 900; font-family: 'Playfair Display', serif; }
+.stat-card .s-emoji { font-size: 24px; margin-bottom: 4px; }
+.stat-card .s-label { font-size: 11px; color: var(--muted); }
+.bar-row { margin-bottom: 12px; }
+.bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+.bar-bg { background: #E8F5E9; border-radius: 4px; height: 8px; }
+.bar-fill { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--green), var(--green-light)); }
+.pay-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+
+.admin-wrap { max-width: 340px; margin: 30px auto; }
+.candidat-item { background: var(--card); border-radius: 12px; padding: 14px; border: 1.5px solid var(--border); margin-bottom: 10px; }
+.candidat-nom { font-weight: 700; font-size: 15px; color: var(--green); font-family: 'Playfair Display', serif; }
+.candidat-info { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.7; }
+.candidat-filiere-tag { display: inline-block; background: #E8F5E9; color: var(--green); padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-top: 6px; }
+.empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+.empty-icon { font-size: 40px; margin-bottom: 10px; }
+
+.footer { background: var(--green); color: #A5D6A7; text-align: center; padding: 16px; font-size: 12px; line-height: 1.8; }
+.footer strong { color: white; font-family: 'Playfair Display', serif; font-size: 14px; }
+.footer .slogan { color: #C8E6C9; font-style: italic; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">🌱</div>
+    <div>
+      <div class="header-title">CIREC Manager</div>
+      <div class="header-sub">Centre d'Insertion et de Réinsertion des Entrepreneurs du Congo</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('vitrine',this)">🌐 Vitrine</button>
+    <button class="tab" onclick="showPage('apprenants',this)">🎓 Apprenants</button>
+    <button class="tab" onclick="showPage('formations',this)">📚 Formations</button>
+    <button class="tab" onclick="showPage('dashboard',this)">📊 Dashboard</button>
+    <button class="tab" onclick="showPage('candidats',this)">📁 Candidats</button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- VITRINE -->
+<div id="page-vitrine" class="page active">
+  <div class="hero">
+    <div class="hero-icon">🌿</div>
+    <h2>Bienvenue au CIREC</h2>
+    <p>Former les jeunes entrepreneurs du Congo à travers des formations 100% pratiques, accessibles et certifiées.</p>
+    <div class="badges">
+      <span class="badge badge-orange">AVIJECO</span>
+      <span class="badge">13 filières</span>
+      <span class="badge">Certifié</span>
+      <span class="badge">Stage assuré</span>
+    </div>
+  </div>
+
+  <h3 class="section-title">Nos Atouts</h3>
+  <div class="atouts">
+    <div class="atout"><div class="icon">🛠️</div><div class="label">100% Pratique</div><div class="desc">Formation sur le terrain</div></div>
+    <div class="atout"><div class="icon">🏢</div><div class="label">Stage assuré</div><div class="desc">Stage professionnel garanti</div></div>
+    <div class="atout"><div class="icon">📋</div><div class="label">Business Plan</div><div class="desc">Suivi de votre projet</div></div>
+    <div class="atout"><div class="icon">🎓</div><div class="label">Certificats</div><div class="desc">Certification officielle</div></div>
+    <div class="atout"><div class="icon">⭐</div><div class="label">Évaluation</div><div class="desc">Suivi continu du centre</div></div>
+    <div class="atout"><div class="icon">📊</div><div class="label">13 Filières</div><div class="desc">Large choix professionnel</div></div>
+  </div>
+
+  <h3 class="section-title">Nos Filières de Formation</h3>
+  <div class="grid2">
+    <div class="filiere-mini"><div class="emoji">🍰</div><div class="name">Pâtisserie</div><div class="meta">100% pratique · Certifié</div></div>
+    <div class="filiere-mini"><div class="emoji">🌸</div><div class="name">Décoration événementielle</div><div class="meta">100% pratique · Certifié</div></div>
+    <div class="filiere-mini"><div class="emoji">🧼</div><div class="name">Savonnerie</div><div class="meta">100% pratique · Certifié</div></div>
+    <div class="filiere-mini"><div class="emoji">🌽</div><div class="name">Agro-alimentaire</div><div class="meta">100% pratique · Certifié</div></div>
+    <div class="filiere-mini"><div class="emoji">🧵</div><div class="name">Textile</div><div class="meta">100% pratique · Certifié</div></div>
+    <div class="filiere-mini"><div class="emoji">✂️</div><div class="name">Coupe & Couture</div><div class="meta">100% pratique · Certifié</div></div>
+    <div class="filiere-mini"><div class="emoji">💇</div><div class="name">Coiffure & Make-up</div><div class="meta">100% pratique · Certifié</div></div>
+    <div class="filiere-mini"><div class="emoji">🌍</div><div class="name">Langues étrangères</div><div class="meta">100% pratique · Certifié</div></div>
+    <div class="filiere-mini"><div class="emoji">💊</div><div class="name">Vente en pharmacie</div><div class="meta">100% pratique · Certifié</div></div>
+    <div class="filiere-mini"><div class="emoji">🏗️</div><div class="name">Bâtiments</div><div class="meta">100% pratique · Certifié</div></div>
+    <div class="filiere-mini"><div class="emoji">🔑</div><div class="name">Cordonnerie & Clés</div><div class="meta">100% pratique · Certifié</div></div>
+    <div class="filiere-mini"><div class="emoji">🐄</div><div class="name">Agro-pastorale</div><div class="meta">100% pratique · Certifié</div></div>
+    <div class="filiere-mini"><div class="emoji">💻</div><div class="name">Informatique</div><div class="meta">100% pratique · Certifié</div></div>
+  </div>
+
+  <h3 class="section-title">Inspirations Entrepreneuriales</h3>
+  <div class="card citation"><p>"L'entrepreneuriat, c'est transformer une vision en action, une idée en réalité, un rêve en succès."</p><div class="source">— AVIJECO · CIREC Congo</div></div>
+  <div class="card citation"><p>"Former un jeune, c'est bâtir une nation. Chaque compétence acquise est une brique de l'avenir du Congo."</p><div class="source">— CIREC · Centre d'Insertion des Entrepreneurs</div></div>
+  <div class="card citation"><p>"Le succès n'attend pas. Il se construit jour après jour, par la formation, la discipline et la passion d'entreprendre."</p><div class="source">— AVIJECO · Association Vision des Jeunes Entrepreneurs</div></div>
+  <div class="card citation"><p>"Investir dans la formation des jeunes, c'est investir dans l'avenir économique de notre pays."</p><div class="source">— CIREC · AVIJECO Congo</div></div>
+
+  <div class="card" style="border:2px solid var(--green-light); margin-top:8px;">
+    <h3 class="section-title">📝 Déposer ma candidature</h3>
+    <div id="ins-form">
+      <div class="form-group">
+        <input type="text" id="ins-nom" placeholder="Nom complet *">
+        <input type="tel" id="ins-contact" placeholder="Contact (téléphone) *">
+        <input type="text" id="ins-adresse" placeholder="Adresse physique *">
+        <select id="ins-filiere">
+          <option value="">— Choisir une filière —</option>
+          <option>Pâtisserie</option><option>Décoration événementielle</option><option>Savonnerie</option>
+          <option>Agro-alimentaire</option><option>Textile</option><option>Coupe & Couture</option>
+          <option>Coiffure & Make-up</option><option>Langues étrangères</option><option>Vente en pharmacie</option>
+          <option>Bâtiments</option><option>Cordonnerie & Clés</option><option>Agro-pastorale</option><option>Informatique</option>
+        </select>
+        <button class="btn btn-green btn-full" onclick="inscrire()">Envoyer ma candidature ✊</button>
+      </div>
+    </div>
+    <div id="ins-ok" class="success-box hidden">
+      <div class="big-icon">✅</div>
+      <h3>Candidature reçue !</h3>
+      <p>Votre dossier a été enregistré. Nous vous contacterons bientôt.</p>
+      <button class="btn btn-orange" style="margin-top:14px;" onclick="resetIns()">Nouvelle candidature</button>
+    </div>
+  </div>
+</div>
+
+<!-- APPRENANTS -->
+<div id="page-apprenants" class="page">
+  <div class="flex-between">
+    <h2 class="section-title" style="margin:0">🎓 Apprenants (<span id="count">0</span>)</h2>
+    <button class="btn btn-orange btn-small" onclick="toggleEl('add-app-form')">+ Ajouter</button>
+  </div>
+  <div id="add-app-form" class="card hidden" style="border:2px solid var(--orange);">
+    <h4 style="color:var(--orange);margin-bottom:12px;">Nouvel apprenant</h4>
+    <div class="form-group">
+      <input type="text" id="new-nom" placeholder="Nom complet *">
+      <select id="new-filiere">
+        <option>Pâtisserie</option><option>Décoration événementielle</option><option>Savonnerie</option>
+        <option>Agro-alimentaire</option><option>Textile</option><option>Coupe & Couture</option>
+        <option>Coiffure & Make-up</option><option>Langues étrangères</option><option>Vente en pharmacie</option>
+        <option>Bâtiments</option><option>Cordonnerie & Clés</option><option>Agro-pastorale</option><option>Informatique</option>
+      </select>
+      <select id="new-paiement"><option>Payé</option><option>En attente</option><option>En retard</option></select>
+      <input type="number" id="new-presence" placeholder="Présence % (0-100)" min="0" max="100">
+      <input type="number" id="new-progression" placeholder="Progression % (0-100)" min="0" max="100">
+      <button class="btn btn-green btn-full" onclick="ajouterApprenant()">✓ Enregistrer</button>
+    </div>
+  </div>
+  <div id="apprenants-list"></div>
+</div>
+
+<!-- FORMATIONS -->
+<div id="page-formations" class="page">
+  <div class="flex-between">
+    <h2 class="section-title" style="margin:0">📚 Formations</h2>
+    <button class="btn btn-orange btn-small" onclick="toggleEl('add-form-box')">+ Ajouter</button>
+  </div>
+  <div id="add-form-box" class="card hidden" style="border:2px solid var(--orange);margin-bottom:16px;">
+    <h4 style="color:var(--orange);margin-bottom:12px;">Nouvelle filière</h4>
+    <div class="form-group">
+      <input type="text" id="nf-nom" placeholder="Nom de la filière *">
+      <input type="text" id="nf-emoji" placeholder="Emoji (ex: 🎨)">
+      <input type="text" id="nf-formateur" placeholder="Nom du formateur">
+      <input type="text" id="nf-duree" placeholder="Durée (ex: 3 mois)">
+      <input type="number" id="nf-effectif" placeholder="Effectif (apprenants)" min="0">
+      <input type="text" id="nf-horaire" placeholder="Horaires (ex: 8h - 12h)">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:2px;">Jours de cours :</div>
+      <div class="check-row">
+        <label><input type="checkbox" class="nf-jour" value="Lun"> Lun</label>
+        <label><input type="checkbox" class="nf-jour" value="Mar"> Mar</label>
+        <label><input type="checkbox" class="nf-jour" value="Mer"> Mer</label>
+        <label><input type="checkbox" class="nf-jour" value="Jeu"> Jeu</label>
+        <label><input type="checkbox" class="nf-jour" value="Ven"> Ven</label>
+        <label><input type="checkbox" class="nf-jour" value="Sam"> Sam</label>
+      </div>
+      <button class="btn btn-green btn-full" onclick="ajouterFormation()">✓ Ajouter</button>
+    </div>
+  </div>
+  <div id="formations-list"></div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page">
+  <h2 class="section-title">📊 Tableau de Bord</h2>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="s-emoji">👥</div><div class="big" style="color:var(--green)" id="d-total">0</div><div class="s-label">Total apprenants</div></div>
+    <div class="stat-card"><div class="s-emoji">✅</div><div class="big" style="color:var(--green-light)" id="d-actifs">0</div><div class="s-label">Actifs</div></div>
+    <div class="stat-card"><div class="s-emoji">🎓</div><div class="big" style="color:var(--orange)" id="d-diplomes">0</div><div class="s-label">Diplômés</div></div>
+    <div class="stat-card"><div class="s-emoji">📁</div><div class="big" style="color:#1565C0" id="d-candidats">0</div><div class="s-label">Candidatures</div></div>
+  </div>
+  <div class="card" style="margin-bottom:14px;">
+    <h3 class="section-title" style="font-size:15px;">Répartition par filière</h3>
+    <div id="repartition"></div>
+  </div>
+  <div class="card" style="margin-bottom:16px;">
+    <h3 class="section-title" style="font-size:15px;">💰 Paiements</h3>
+    <div id="paiements-dash"></div>
+  </div>
+  <button class="btn btn-orange btn-full" onclick="exporterRapport()">📥 Exporter le rapport</button>
+</div>
+
+<!-- CANDIDATS ADMIN -->
+<div id="page-candidats" class="page">
+  <div id="admin-login-box">
+    <div class="admin-wrap">
+      <div class="card" style="border:2px solid var(--green);text-align:center;">
+        <div style="font-size:40px;margin-bottom:10px;">🔐</div>
+        <h3 style="font-family:'Playfair Display',serif;color:var(--green);margin-bottom:6px;">Accès Administrateur</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Dossier réservé — Candidats du CIREC</p>
+        <div class="form-group">
+          <input type="password" id="admin-pwd" placeholder="Mot de passe admin" onkeydown="if(event.key==='Enter')loginAdmin()">
+          <button class="btn btn-green btn-full" onclick="loginAdmin()">🔓 Accéder au dossier</button>
+        </div>
+        <p id="pwd-err" class="hidden" style="color:#EF4444;font-size:12px;margin-top:8px;">❌ Mot de passe incorrect.</p>
+      </div>
+    </div>
+  </div>
+  <div id="admin-content" class="hidden">
+    <div class="flex-between">
+      <h2 class="section-title" style="margin:0">📁 Candidats du CIREC (<span id="cand-count">0</span>)</h2>
+      <button class="btn btn-red btn-small" onclick="logoutAdmin()">🔒 Quitter</button>
+    </div>
+    <div id="candidats-list"></div>
+  </div>
+</div>
+
+</div>
+
+<div class="footer">
+  <strong>CIREC — AVIJECO — Congo 🌿</strong><br>
+  <span class="slogan">Agir pour entreprendre, entreprendre pour réussir ✊</span>
+</div>
+
+<script>
+let apprenants = [
+  {id:1,nom:"Amina Kongo",filiere:"Pâtisserie",statut:"Actif",presence:90,progression:75,paiement:"Payé"},
+  {id:2,nom:"Didier Mbala",filiere:"Savonnerie",statut:"Actif",presence:75,progression:60,paiement:"En attente"},
+  {id:3,nom:"Grace Lukombo",filiere:"Décoration événementielle",statut:"Diplômé",presence:100,progression:100,paiement:"Payé"},
+  {id:4,nom:"Patrick Mutombo",filiere:"Agro-alimentaire",statut:"Actif",presence:60,progression:45,paiement:"En retard"},
+  {id:5,nom:"Nadine Banza",filiere:"Pâtisserie",statut:"Actif",presence:85,progression:70,paiement:"Payé"},
+];
+let formations = [
+  {id:1,emoji:"🍰",nom:"Pâtisserie",formateur:"À définir",duree:"3 mois",effectif:12,horaire:"8h - 12h",jours:["Lun","Mer","Ven"]},
+  {id:2,emoji:"🌸",nom:"Décoration événementielle",formateur:"À définir",duree:"2 mois",effectif:8,horaire:"14h - 17h",jours:["Mar","Jeu"]},
+  {id:3,emoji:"🧼",nom:"Savonnerie",formateur:"À définir",duree:"2 mois",effectif:15,horaire:"8h - 12h",jours:["Lun","Mer"]},
+  {id:4,emoji:"🌽",nom:"Agro-alimentaire",formateur:"À définir",duree:"4 mois",effectif:10,horaire:"14h - 18h",jours:["Mar","Jeu","Sam"]},
+  {id:5,emoji:"🧵",nom:"Textile",formateur:"À définir",duree:"3 mois",effectif:0,horaire:"À définir",jours:[]},
+  {id:6,emoji:"✂️",nom:"Coupe & Couture",formateur:"À définir",duree:"3 mois",effectif:0,horaire:"À définir",jours:[]},
+  {id:7,emoji:"💇",nom:"Coiffure & Make-up",formateur:"À définir",duree:"2 mois",effectif:0,horaire:"À définir",jours:[]},
+  {id:8,emoji:"🌍",nom:"Langues étrangères",formateur:"À définir",duree:"6 mois",effectif:0,horaire:"À définir",jours:[]},
+  {id:9,emoji:"💊",nom:"Vente en pharmacie",formateur:"À définir",duree:"3 mois",effectif:0,horaire:"À définir",jours:[]},
+  {id:10,emoji:"🏗️",nom:"Bâtiments",formateur:"À définir",duree:"6 mois",effectif:0,horaire:"À définir",jours:[]},
+  {id:11,emoji:"🔑",nom:"Cordonnerie & Clés",formateur:"À définir",duree:"2 mois",effectif:0,horaire:"À définir",jours:[]},
+  {id:12,emoji:"🐄",nom:"Agro-pastorale",formateur:"À définir",duree:"4 mois",effectif:0,horaire:"À définir",jours:[]},
+  {id:13,emoji:"💻",nom:"Informatique",formateur:"À définir",duree:"3 mois",effectif:0,horaire:"À définir",jours:[]},
+];
+let candidats = [];
+const PWD = "cirec2024";
+const JOURS_ALL = ["Lun","Mar","Mer","Jeu","Ven","Sam"];
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='apprenants') renderApprenants();
+  if(id==='dashboard') renderDashboard();
+  if(id==='formations') renderFormations();
+}
+function toggleEl(id) { document.getElementById(id).classList.toggle('hidden'); }
+
+// INSCRIPTION
+function inscrire() {
+  const nom=document.getElementById('ins-nom').value.trim();
+  const contact=document.getElementById('ins-contact').value.trim();
+  const adresse=document.getElementById('ins-adresse').value.trim();
+  const filiere=document.getElementById('ins-filiere').value;
+  if(!nom||!contact||!adresse||!filiere){alert('Veuillez remplir tous les champs.');return;}
+  candidats.push({id:Date.now(),nom,contact,adresse,filiere,date:new Date().toLocaleDateString('fr-FR')});
+  document.getElementById('ins-form').classList.add('hidden');
+  document.getElementById('ins-ok').classList.remove('hidden');
+}
+function resetIns() {
+  ['ins-nom','ins-contact','ins-adresse'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ins-filiere').value='';
+  document.getElementById('ins-form').classList.remove('hidden');
+  document.getElementById('ins-ok').classList.add('hidden');
+}
+
+// APPRENANTS
+const sColor=s=>s==="Actif"?"#4CAF50":s==="Diplômé"?"#E65100":"#6B7280";
+const pColor=p=>p==="Payé"?"#4CAF50":p==="En attente"?"#F59E0B":"#EF4444";
+const vColor=v=>v>=80?"#4CAF50":v>=50?"#F59E0B":"#EF4444";
+
+function renderApprenants() {
+  document.getElementById('count').textContent=apprenants.length;
+  const list=document.getElementById('apprenants-list');
+  if(!apprenants.length){list.innerHTML='<div class="empty-state"><div class="empty-icon">🎓</div><p>Aucun apprenant.<br>Appuyez sur + Ajouter.</p></div>';return;}
+  list.innerHTML=apprenants.map(a=>`
+    <div class="apprenant-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div style="flex:1">
+          <div class="apprenant-nom">${a.nom}</div>
+          <div class="apprenant-filiere">📚 ${a.filiere}</div>
+          <div class="tags">
+            <span class="tag" style="background:${sColor(a.statut)}22;color:${sColor(a.statut)}">${a.statut}</span>
+            <span class="tag" style="background:${pColor(a.paiement)}22;color:${pColor(a.paiement)}">${a.paiement}</span>
+          </div>
+        </div>
+        <button class="btn btn-red btn-small" onclick="delApprenant(${a.id})">🗑</button>
+      </div>
+      <div class="suivi-grid">
+        <div class="suivi-item"><div class="val" style="color:${vColor(a.presence)}">${a.presence}%</div><div class="lbl">Présence</div></div>
+        <div class="suivi-item"><div class="val" style="color:${vColor(a.progression)}">${a.progression}%</div><div class="lbl">Progression</div></div>
+        <div class="suivi-item"><div class="val" style="color:${vColor(Math.round((a.presence+a.progression)/2))}">${Math.round((a.presence+a.progression)/2)}%</div><div class="lbl">Global</div></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px"><span>Présence</span><span>${a.presence}%</span></div>
+        <div class="progress-bar" style="margin-bottom:6px"><div class="progress-fill" style="width:${a.presence}%;background:${vColor(a.presence)}"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px"><span>Progression</span><span>${a.progression}%</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${a.progression}%;background:${vColor(a.progression)}"></div></div>
+      </div>
+    </div>`).join('');
+}
+function ajouterApprenant() {
+  const nom=document.getElementById('new-nom').value.trim();
+  if(!nom){alert('Veuillez entrer un nom.');return;}
+  apprenants.push({id:Date.now(),nom,filiere:document.getElementById('new-filiere').value,statut:'Actif',presence:parseInt(document.getElementById('new-presence').value)||0,progression:parseInt(document.getElementById('new-progression').value)||0,paiement:document.getElementById('new-paiement').value});
+  document.getElementById('new-nom').value='';
+  document.getElementById('new-presence').value='';
+  document.getElementById('new-progression').value='';
+  document.getElementById('add-app-form').classList.add('hidden');
+  renderApprenants();
+}
+function delApprenant(id){if(confirm('Supprimer cet apprenant ?')){apprenants=apprenants.filter(a=>a.id!==id);renderApprenants();}}
+
+// FORMATIONS
+function renderFormations() {
+  document.getElementById('formations-list').innerHTML=formations.map(f=>`
+    <div class="formation-card">
+      <div class="formation-header"><span class="f-emoji">${f.emoji}</span><div><div class="f-title">${f.nom}</div><div class="f-sub">Formateur : ${f.formateur}</div></div></div>
+      <div class="formation-body">
+        <div class="f-stats">
+          <div class="f-stat"><div class="val" style="color:var(--orange)">${f.effectif}</div><div class="lbl">Apprenants</div></div>
+          <div class="f-stat"><div class="val" style="color:var(--green)">${f.duree}</div><div class="lbl">Durée</div></div>
+          <div class="f-stat"><div class="val" style="color:var(--green-light)">✓</div><div class="lbl">Active</div></div>
+        </div>
+        <div class="planning-box">
+          <div class="planning-lbl">Planning hebdomadaire</div>
+          <div class="jours">${JOURS_ALL.map(j=>`<span class="jour${f.jours.includes(j)?' actif':''}">${j}</span>`).join('')}</div>
+        </div>
+        <div class="horaire-box">⏰ ${f.horaire}</div>
+        <div class="f-actions">
+          <button class="btn btn-blue btn-small" onclick="toggleEl('ef-${f.id}')">✏️ Modifier</button>
+          <button class="btn btn-red btn-small" onclick="delFormation(${f.id})">🗑 Supprimer</button>
+        </div>
+        <div id="ef-${f.id}" class="edit-form hidden">
+          <h4>Modifier la filière</h4>
+          <div class="form-group">
+            <input type="text" id="ef-fmt-${f.id}" placeholder="Formateur" value="${f.formateur}">
+            <input type="text" id="ef-dur-${f.id}" placeholder="Durée" value="${f.duree}">
+            <input type="number" id="ef-eff-${f.id}" placeholder="Effectif" value="${f.effectif}" min="0">
+            <input type="text" id="ef-hor-${f.id}" placeholder="Horaires" value="${f.horaire}">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:2px;">Jours :</div>
+            <div class="check-row">${JOURS_ALL.map(j=>`<label><input type="checkbox" class="ef-j-${f.id}" value="${j}" ${f.jours.includes(j)?'checked':''}> ${j}</label>`).join('')}</div>
+            <button class="btn btn-green btn-full" onclick="saveFormation(${f.id})">✓ Sauvegarder</button>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function ajouterFormation(){
+  const nom=document.getElementById('nf-nom').value.trim();
+  if(!nom){alert('Veuillez entrer un nom.');return;}
+  formations.push({id:Date.now(),emoji:document.getElementById('nf-emoji').value||'📚',nom,formateur:document.getElementById('nf-formateur').value||'À définir',duree:document.getElementById('nf-duree').value||'À définir',effectif:parseInt(document.getElementById('nf-effectif').value)||0,horaire:document.getElementById('nf-horaire').value||'À définir',jours:[...document.querySelectorAll('.nf-jour:checked')].map(c=>c.value)});
+  ['nf-nom','nf-emoji','nf-formateur','nf-duree','nf-effectif','nf-horaire'].forEach(id=>document.getElementById(id).value='');
+  document.querySelectorAll('.nf-jour').forEach(c=>c.checked=false);
+  document.getElementById('add-form-box').classList.add('hidden');
+  renderFormations();
+}
+function saveFormation(id){
+  const f=formations.find(f=>f.id===id);if(!f)return;
+  f.formateur=document.getElementById(`ef-fmt-${id}`).value||f.formateur;
+  f.duree=document.getElementById(`ef-dur-${id}`).value||f.duree;
+  f.effectif=parseInt(document.getElementById(`ef-eff-${id}`).value)||0;
+  f.horaire=document.getElementById(`ef-hor-${id}`).value||f.horaire;
+  f.jours=[...document.querySelectorAll(`.ef-j-${id}:checked`)].map(c=>c.value);
+  renderFormations();
+}
+function delFormation(id){if(confirm('Supprimer cette filière ?')){formations=formations.filter(f=>f.id!==id);renderFormations();}}
+
+// DASHBOARD
+function renderDashboard(){
+  const t=apprenants.length;
+  document.getElementById('d-total').textContent=t;
+  document.getElementById('d-actifs').textContent=apprenants.filter(a=>a.statut==='Actif').length;
+  document.getElementById('d-diplomes').textContent=apprenants.filter(a=>a.statut==='Diplômé').length;
+  document.getElementById('d-candidats').textContent=candidats.length;
+  document.getElementById('repartition').innerHTML=formations.map(f=>{
+    const c=apprenants.filter(a=>a.filiere===f.nom).length;
+    const p=t?Math.round(c/t*100):0;
+    return `<div class="bar-row"><div class="bar-label"><span>${f.emoji} ${f.nom}</span><span style="color:var(--orange);font-weight:700">${c}</span></div><div class="bar-bg"><div class="bar-fill" style="width:${p}%"></div></div></div>`;
+  }).join('');
+  document.getElementById('paiements-dash').innerHTML=[{l:"Payé",c:"#4CAF50"},{l:"En attente",c:"#F59E0B"},{l:"En retard",c:"#EF4444"}].map(p=>`
+    <div class="pay-row"><div><span class="dot" style="background:${p.c}"></span>${p.l}</div><span style="font-weight:700;color:${p.c};font-size:16px">${apprenants.filter(a=>a.paiement===p.l).length}</span></div>`).join('');
+}
+function exporterRapport(){
+  const t=apprenants.length,moy=t?Math.round(apprenants.reduce((s,a)=>s+a.presence,0)/t):0;
+  alert(`📊 RAPPORT CIREC\n━━━━━━━━━━━━━━━━\nTotal apprenants : ${t}\nActifs : ${apprenants.filter(a=>a.statut==='Actif').length}\nDiplômés : ${apprenants.filter(a=>a.statut==='Diplômé').length}\nPaiements OK : ${apprenants.filter(a=>a.paiement==='Payé').length}\nPrésence moyenne : ${moy}%\nCandidatures : ${candidats.length}\nFilières : ${formations.length}\n━━━━━━━━━━━━━━━━\nCIREC · AVIJECO Congo ✊`);
+}
+
+// ADMIN
+function loginAdmin(){
+  if(document.getElementById('admin-pwd').value===PWD){
+    document.getElementById('admin-login-box').classList.add('hidden');
+    document.getElementById('admin-content').classList.remove('hidden');
+    renderCandidats();
+  } else {
+    document.getElementById('pwd-err').classList.remove('hidden');
+  }
+}
+function logoutAdmin(){
+  document.getElementById('admin-login-box').classList.remove('hidden');
+  document.getElementById('admin-content').classList.add('hidden');
+  document.getElementById('admin-pwd').value='';
+  document.getElementById('pwd-err').classList.add('hidden');
+}
+function renderCandidats(){
+  document.getElementById('cand-count').textContent=candidats.length;
+  document.getElementById('candidats-list').innerHTML=!candidats.length?'<div class="empty-state"><div class="empty-icon">📭</div><p>Aucune candidature reçue.</p></div>':candidats.map((c,i)=>`
+    <div class="candidat-item">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div class="candidat-nom">${i+1}. ${c.nom}</div>
+          <div class="candidat-info">📞 ${c.contact}<br>📍 ${c.adresse}<br>🗓 ${c.date}</div>
+          <span class="candidat-filiere-tag">${c.filiere}</span>
+        </div>
+        <button class="btn btn-red btn-small" onclick="delCandidat(${c.id})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+function delCandidat(id){if(confirm('Supprimer cette candidature ?')){candidats=candidats.filter(c=>c.id!==id);renderCandidats();}}
+
+// INIT
+renderApprenants(); renderFormations(); renderDashboard();
+</script>
+</body>
+</html>
